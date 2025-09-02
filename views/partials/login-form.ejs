@@ -1,0 +1,20 @@
+<form action="/log-in" method="POST" novalidate>
+    <% if (typeof error !=='undefined' && error) { %>
+        <p style="color:red">
+            <%= error %>
+        </p>
+        <% } %>
+
+            <div>
+                <label for="username">Username or Email</label>
+                <input id="username" name="username" type="email" required />
+            </div>
+
+            <div>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" required />
+            </div>
+
+            <input type="hidden" name="returnTo" value="<%= returnTo %>">
+            <button type="submit">Log In</button>
+</form>

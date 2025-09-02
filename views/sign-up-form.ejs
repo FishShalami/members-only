@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sign Up</title>
+</head>
+
+<body>
+    <h1>Sign Up</h1>
+
+    <% if (typeof errors !=="undefined" && errors.length) { %>
+        <ul style="color:red;">
+            <% errors.forEach(e=> { %>
+                <li>
+                    <%= e.msg %>
+                </li>
+                <% }) %>
+        </ul>
+        <% } %>
+
+            <form action="/sign-up" method="POST">
+                <label for="first_name">First Name</label>
+                <input id="first_name" name="first_name" placeholder="John" type="text"
+                    value="<%= values ? values.first_name : '' %>" />
+
+                <label for="last_name">Last Name</label>
+                <input id="last_name" name="last_name" placeholder="Doe" type="text"
+                    value="<%= values ? values.last_name : '' %>" />
+
+                <label for="username">Username</label>
+                <input id="username" name="username" placeholder="email" type="email"
+                    value="<%= values ? values.username : '' %>" />
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" />
+
+                <label for="confirm_password">Confirm Password</label>
+                <input id="confirm_password" name="confirm_password" type="password" />
+
+                <label for="admin_yn">Join as an Admin?</label>
+                <input id="admin_yn" name="admin_yn" type="checkbox" />
+
+                <label for="code_word">Code Word for Seret Members</label>
+                <input id="code_word" name="code_word" placeholder="Guess the code!" type="text" />
+
+
+                <button type="submit">Sign Up!</button>
+            </form>
+</body>
+
+</html>
