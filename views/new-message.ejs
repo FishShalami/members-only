@@ -1,0 +1,27 @@
+<form action="/new-message" method="POST" novalidate>
+    <% if (typeof errors !=="undefined" && errors.length) { %>
+        <ul style="color:red;">
+            <% errors.forEach(e=> { %>
+                <li>
+                    <%= e.msg %>
+                </li>
+                <% }) %>
+        </ul>
+        <% } %>
+
+            <div>
+                <label for="message_title">Message Title</label>
+                <input id="message_title" name="message_title" type="text" required
+                    value="<%= values ? values.message_title : '' %>" />
+            </div>
+
+            <div>
+                <label for="message_body">Message</label>
+                <textarea id="message_body" name="message_body" rows="4"
+                    required><%= values ? values.message_body : '' %></textarea>
+            </div>
+
+            <button type="submit">Publish Message</button>
+
+
+</form>

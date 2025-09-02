@@ -11,6 +11,27 @@
     <h1>The Members Only Club</h1>
     <a href="/sign-up">Join the Club</a>
     <a href="/welcome">Log in</a>
+    <h2>Messages</h2>
+    <% if (messages && messages.length) { %>
+        <ul>
+            <%messages.forEach((m)=> { %>
+                <li>
+                    <h3>
+                        <%=m.message_title%>
+                    </h3>
+                    <p>
+                        <%=m.message_text%>
+                    </p>
+                    <p><em>
+                            <p>Posted on: <%=m.posted_at%>
+                            </p>
+                        </em></p>
+                </li>
+                <%}) %>
+        </ul>
+        <% } else { %>
+            <p>No messages to display!</p>
+            <% } %>
 </body>
 
 </html>

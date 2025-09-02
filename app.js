@@ -11,6 +11,8 @@ const routes = require("./routes");
 const bcrypt = require("bcryptjs");
 const { signUpValidators } = require("./validators/authValidators");
 const { secretMessageValidator } = require("./validators/secretMessage");
+const { newMessageValidator } = require("./validators/newMessageValidator");
+const { getAllMessages } = require("./db/queries");
 const PgSession = require("connect-pg-simple")(session);
 
 const app = express();
@@ -55,8 +57,14 @@ function ensureMember(req, res, next) {
 
 //---GET ROUTES---//
 
-app.get("/", (req, res) => {
-  res.render("index");
+app.get("/", async (req, res, next) => {
+  try {
+    const messages = await getAllMessages();
+
+    res.render("index", { messages });
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.get("/sign-up", (req, res) => {
@@ -110,6 +118,10 @@ app.get("/guest-page", ensureAuth, (req, res) => {
 
 app.get("/member-page", ensureAuth, ensureMember, (req, res) => {
   res.render("member-page", { first_name: req.user.first_name });
+});
+
+app.get("/new-message", ensureAuth, (req, res) => {
+  res.render("new-message", { values: {}, errors: [] });
 });
 
 //---POST ROUTES---//
@@ -174,6 +186,38 @@ app.post("/log-in", (req, res, next) => {
   })(req, res, next); // <-- invoke the authenticator with req/res/next
 });
 
+app.post(
+  "/new-message",
+  ensureAuth,
+  newMessageValidator,
+  async (req, res, next) => {
+    const errors = validationResult(req);
+
+    const valueForView = {
+      ...req.body,
+    };
+
+    if (!errors.isEmpty()) {
+      return res.status(400).render("new-message", {
+        errors: errors.array(),
+        values: valuesForView,
+      });
+    }
+
+    try {
+      await pool.query(
+        "INSERT INTO messages (user_id, message_title, message_text) VALUES ($1, $2, $3)",
+        [req.user.user_id, req.body.message_title, req.body.message_body]
+      );
+
+      res.redirect("/after-login");
+    } catch (error) {
+      console.error(error);
+      next(error);
+    }
+  }
+);
+
 //---LISTENING---//
 const PORT = process.env.PORT || 3000;
 
@@ -182,4 +226,10 @@ app.listen(PORT, (err) => {
     throw err;
   }
   console.log(`app listening on ${PORT}!`);
+});
+
+//---ERROR HANDLING---//
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).send("Something went wrong.");
 });
