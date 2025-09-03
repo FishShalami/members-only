@@ -1,0 +1,32 @@
+/* public/styles/main.css */
+:root {
+  --brand: #084e8c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin-left: 50px;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: #222;
+  background: #f8fafc;
+}
+
+a {
+  text-decoration: none;
+}
+
+.header,
+.footer {
+  padding: 1rem 1.25rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--brand);
+  color: #fff;
+}
