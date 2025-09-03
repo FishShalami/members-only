@@ -12,21 +12,34 @@
     <a href="/sign-up">Join the Club</a>
     <a href="/welcome">Log in</a>
     <h2>Messages</h2>
+    <a href="/new-message">Create a new message!</a>
     <% if (messages && messages.length) { %>
         <ul>
             <%messages.forEach((m)=> { %>
                 <li>
                     <h3>
-                        <%=m.message_title%>
+                        <%= m.message_title %>
                     </h3>
                     <p>
-                        <%=m.message_text%>
+                        <%= m.message_text %>
                     </p>
-                    <p><em>
-                            <p>Posted on: <%=m.posted_at%>
-                            </p>
-                        </em></p>
+
+                    <% if (canSeeAuthor && (m.author_first || m.author_last)) { %>
+                        <small>By <%= m.author_first %>
+                                <%= m.author_last %></small><br />
+                        <% } %>
+                            <small>
+                                <%= m.posted_at %>
+                            </small>
+
+                            <% if (isAdmin) { %>
+                                <form action="/messages/<%= m.message_id %>/delete" method="POST" style="display:inline"
+                                    onsubmit="return confirm('Delete this message?');">
+                                    <button type="submit">Delete message</button>
+                                </form>
+                                <% } %>
                 </li>
+
                 <%}) %>
         </ul>
         <% } else { %>

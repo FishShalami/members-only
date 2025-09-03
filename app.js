@@ -12,7 +12,7 @@ const bcrypt = require("bcryptjs");
 const { signUpValidators } = require("./validators/authValidators");
 const { secretMessageValidator } = require("./validators/secretMessage");
 const { newMessageValidator } = require("./validators/newMessageValidator");
-const { getAllMessages } = require("./db/queries");
+const { getAllMessages, deleteMessageById } = require("./db/queries");
 const PgSession = require("connect-pg-simple")(session);
 
 const app = express();
@@ -55,13 +55,33 @@ function ensureMember(req, res, next) {
   return res.redirect("/guest-page");
 }
 
+function ensureAdmin(req, res, next) {
+  if (
+    req.isAuthenticated &&
+    req.isAuthenticated() &&
+    req.user?.admin === true
+  ) {
+    return next();
+  }
+  return res.status(403).send("Admins only");
+}
+
 //---GET ROUTES---//
 
 app.get("/", async (req, res, next) => {
   try {
-    const messages = await getAllMessages();
+    const canSeeAuthor =
+      typeof req.isAuthenticated === "function" &&
+      req.isAuthenticated() &&
+      req.user?.member_status === true;
 
-    res.render("index", { messages });
+    const isAdmin = req.user?.admin === true;
+
+    const messages = await getAllMessages({
+      includeAuthor: canSeeAuthor,
+    });
+
+    res.render("index", { messages, canSeeAuthor, isAdmin });
   } catch (err) {
     next(err);
   }
@@ -210,10 +230,32 @@ app.post(
         [req.user.user_id, req.body.message_title, req.body.message_body]
       );
 
-      res.redirect("/after-login");
+      res.redirect("/");
     } catch (error) {
       console.error(error);
       next(error);
+    }
+  }
+);
+
+app.post(
+  "/messages/:id/delete",
+  ensureAuth,
+  ensureMember,
+  ensureAdmin,
+  async (req, res, next) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id)) return res.status(400).send("Bad id");
+
+      const deleted = await deleteMessageById(id);
+      if (deleted === 0) {
+        return res.status(404).send("Message not found");
+      }
+      const back = req.get("Referer") || "/";
+      return res.redirect(back);
+    } catch (err) {
+      next(err);
     }
   }
 );

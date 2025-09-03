@@ -1,0 +1,25 @@
+<h2>Messages</h2>
+<% if (messages && messages.length) { %>
+    <ul>
+        <%messages.forEach((m)=> { %>
+            <li>
+                <h3>
+                    <%=m.message_title%>
+                </h3>
+                <p>
+                    <%=m.message_text%>
+                </p>
+                <% if (canSeeAuthor && (m.author_first || m.author_last)) { %>
+                    <small> By <%=m.author_first %>
+                            <%= m.author_last%></small> <br />
+                    <% } %>
+                        <small>
+                            <%=m.posted_at %>
+                        </small>
+
+            </li>
+            <%}) %>
+    </ul>
+    <% } else { %>
+        <p>No messages to display!</p>
+        <% } %>
